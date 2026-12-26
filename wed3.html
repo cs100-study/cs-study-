@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS Study Quiz</title>
+<style>
+/* ===== CSS: design ===== */
+body { margin:0; min-height:100vh; font-family:Tahoma, Arial, sans-serif; background:linear-gradient(135deg,#0b5e75,#d89b2b); display:flex; align-items:center; justify-content:center; }
+.box { background:#fff; color:#2d2416; border-radius:20px; padding:24px; width:90%; max-width:420px; text-align:center; }
+button { font:inherit; display:block; width:100%; margin-top:10px; padding:12px; border:2px solid #0b5e75; border-radius:12px; background:#fff; color:#2d2416; cursor:pointer; }
+.right { background:#b7ebc0; }
+.wrong { background:#ffc2c2; }
+small { display:block; margin-top:20px; opacity:.7; }
+</style>
+</head>
+<body>
+<!-- ===== HTML: content ===== -->
+<div class="box">
+  <h1>CS Study Quiz 🎓</h1>
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+  <small>Our Team: Mai Mohamed - Mariam Yehia - Goudy Amir</small>
+</div>
+
+<script>
+// ===== JavaScript =====
+
+// 1) Questions for each subject: "correct" is the index of the right answer (starts at 0)
+const subjects = {
+  "Calculus (Math 100)": [
+    { q: "What is the derivative of x³?", answers: ["x²", "3x²", "3x"], correct: 1, why: "Power rule: bring the power down and subtract 1 from it, so x³ becomes 3x²." },
+    { q: "What is the derivative of sin x?", answers: ["cos x", "-cos x", "-sin x"], correct: 0, why: "This is a standard derivative: the slope of sin x at any point equals cos x." },
+    { q: "What is the derivative of cos x?", answers: ["sin x", "cos x", "-sin x"], correct: 2, why: "This is a standard derivative: cos x goes down when sin x is positive, so we get -sin x." },
+    { q: "What is the derivative of ln x?", answers: ["x", "1/x", "ln x / x"], correct: 1, why: "ln x is the inverse of eˣ, and differentiating it gives 1/x." },
+    { q: "What is the derivative of a constant?", answers: ["0", "1", "The constant itself"], correct: 0, why: "A constant never changes, so its rate of change is 0." },
+    { q: "What is the integral of x dx?", answers: ["x² + C", "1 + C", "x²/2 + C"], correct: 2, why: "Reverse power rule: add 1 to the power and divide by it, so x becomes x²/2. Add C for the unknown constant." },
+    { q: "What is the integral of eˣ dx?", answers: ["xeˣ + C", "eˣ + C", "eˣ/x + C"], correct: 1, why: "The derivative of eˣ is eˣ itself, so its integral is also eˣ, plus C." },
+    { q: "The limit of sin(x)/x as x approaches 0 is:", answers: ["1", "0", "Infinity"], correct: 0, why: "For very small x (in radians), sin x is almost equal to x, so the ratio gets close to 1." },
+    { q: "The limit of 1/x as x approaches infinity is:", answers: ["1", "Infinity", "0"], correct: 2, why: "Dividing 1 by a bigger and bigger number gives a result closer and closer to 0." },
+    { q: "The chain rule is used to differentiate:", answers: ["A sum of numbers", "A function inside a function", "A constant"], correct: 1, why: "Chain rule: differentiate the outer function, then multiply by the derivative of the inner one." },
+  ],
+  "Discrete Math": [
+    { q: "When is p AND q true?", answers: ["Only one is true", "Both are true", "Both are false"], correct: 1, why: "AND needs both sides to be true. If one is false, the result is false." },
+    { q: "When is p OR q false?", answers: ["Both are false", "Both are true", "Only one is true"], correct: 0, why: "OR needs at least one true side, so it is false only when both are false." },
+    { q: "When is p → q false?", answers: ["p is false and q is true", "Both are false", "p is true and q is false"], correct: 2, why: "p → q is a promise: it is broken only when p happens but q does not." },
+    { q: "How many subsets does {1, 2, 3} have?", answers: ["6", "8", "3"], correct: 1, why: "Each element is either in or out: 2 choices for 3 elements, so 2 × 2 × 2 = 8." },
+    { q: "What is 5! ?", answers: ["120", "60", "25"], correct: 0, why: "Factorial multiplies all numbers down to 1: 5 × 4 × 3 × 2 × 1 = 120." },
+    { q: "What is A ∩ B?", answers: ["Elements in either set", "Elements only in A", "Elements in both sets"], correct: 2, why: "∩ means intersection: only the elements that are in A and also in B." },
+    { q: "How many edges does a tree with n vertices have?", answers: ["n", "n - 1", "n + 1"], correct: 1, why: "A tree is connected with no cycles. The first vertex needs no edge, and each other vertex adds exactly one." },
+    { q: "The contrapositive of p → q is:", answers: ["not q → not p", "q → p", "not p → not q"], correct: 0, why: "Swap the two parts and negate both. It always has the same truth value as p → q." },
+    { q: "How many ways can you choose 2 items from 4?", answers: ["8", "12", "6"], correct: 2, why: "C(4,2) = 4! / (2! × 2!) = 24 / 4 = 6." },
+    { q: "The sum of all vertex degrees in a graph equals:", answers: ["The number of edges", "Twice the number of edges", "The number of vertices"], correct: 1, why: "Every edge has two ends, so it is counted twice in the degrees." },
+  ],
+  "Physics": [
+    { q: "What is the unit of force?", answers: ["Joule", "Newton", "Watt"], correct: 1, why: "Force is measured in newtons: 1 N = 1 kg·m/s²." },
+    { q: "Newton's second law is:", answers: ["F = ma", "E = mc²", "V = IR"], correct: 0, why: "Newton's second law says force equals mass times acceleration." },
+    { q: "Mass = 2 kg, acceleration = 3 m/s². Force = ?", answers: ["5 N", "1.5 N", "6 N"], correct: 2, why: "F = m × a = 2 × 3 = 6 N." },
+    { q: "Gravity on Earth is about:", answers: ["3.14 m/s²", "9.8 m/s²", "100 m/s²"], correct: 1, why: "Measurements show falling objects speed up by about 9.8 m/s every second." },
+    { q: "What is the unit of energy?", answers: ["Joule", "Newton", "Pascal"], correct: 0, why: "Energy and work are measured in joules: 1 J = 1 N·m." },
+    { q: "Which one is a vector?", answers: ["Mass", "Temperature", "Velocity"], correct: 2, why: "A vector has size and direction. Velocity has a direction, mass and temperature do not." },
+    { q: "Kinetic energy equals:", answers: ["mv", "½mv²", "mgh"], correct: 1, why: "Kinetic energy is the energy of motion: half the mass times the speed squared." },
+    { q: "Ohm's law is:", answers: ["V = IR", "V = I/R", "I = VR"], correct: 0, why: "Voltage equals current (I) times resistance (R)." },
+    { q: "What is the unit of electric current?", answers: ["Volt", "Ohm", "Ampere"], correct: 2, why: "Current is measured in amperes. Volt is for voltage and ohm is for resistance." },
+    { q: "A car moves 100 m in 5 s. Its average speed is:", answers: ["500 m/s", "20 m/s", "50 m/s"], correct: 1, why: "Average speed = distance ÷ time = 100 ÷ 5 = 20 m/s." },
+  ],
+  "Programming": [
+    { q: "What is used to repeat code?", answers: ["Variable", "Comment", "Loop"], correct: 2, why: "A loop runs the same block of code again and again while a condition is true." },
+    { q: "What is the first index of an array in C++?", answers: ["1", "0", "-1"], correct: 1, why: "The index is the distance from the start of the array, and the first element is at distance 0." },
+    { q: "What does 7 % 3 give?", answers: ["1", "2", "2.33"], correct: 0, why: "% gives the remainder: 7 = 3 × 2 + 1, so the remainder is 1." },
+    { q: "Which one checks if two values are equal in C++?", answers: ["=", "!=", "=="], correct: 2, why: "== compares two values, while = assigns a value to a variable." },
+    { q: "A function that calls itself is called:", answers: ["Iterative", "Recursive", "Static"], correct: 1, why: "Recursion means the function calls itself, until it reaches a stopping case." },
+    { q: "Which data type stores true or false?", answers: ["bool", "int", "char"], correct: 0, why: "bool is short for Boolean, which has only two values: true and false." },
+    { q: "What does a compiler do?", answers: ["Designs the screen", "Stores files", "Translates code to machine code"], correct: 2, why: "The compiler turns the code you write into instructions the computer can run." },
+    { q: "In OOP, an object is:", answers: ["A type of loop", "An instance of a class", "A comment"], correct: 1, why: "A class is the blueprint, and an object is a real thing built from it." },
+    { q: "Hiding data inside a class is called:", answers: ["Encapsulation", "Inheritance", "Compilation"], correct: 0, why: "Encapsulation keeps data private and lets you access it only through methods." },
+    { q: "How many times does for(i=0; i<5; i++) run?", answers: ["4", "6", "5"], correct: 2, why: "i takes the values 0, 1, 2, 3, 4. It stops at 5, so that is 5 times." },
+  ],
+  "Data Structures & Algorithms": [
+    { q: "Which structure is LIFO (last in, first out)?", answers: ["Queue", "Stack", "Array"], correct: 1, why: "In a stack you add and remove from the same end, like a pile of plates." },
+    { q: "Which structure is FIFO (first in, first out)?", answers: ["Queue", "Stack", "Tree"], correct: 0, why: "In a queue the first one to arrive is served first, like a line at a shop." },
+    { q: "Binary search needs the data to be:", answers: ["Unsorted", "All equal", "Sorted"], correct: 2, why: "Binary search drops half of the data by comparing with the middle, which only works if it is sorted." },
+    { q: "Time complexity of binary search:", answers: ["O(n)", "O(log n)", "O(n²)"], correct: 1, why: "Each step cuts the data in half, and the number of halvings of n is log n." },
+    { q: "Time complexity of linear search:", answers: ["O(n)", "O(1)", "O(log n)"], correct: 0, why: "In the worst case you check every one of the n elements." },
+    { q: "Worst case of bubble sort:", answers: ["O(n)", "O(log n)", "O(n²)"], correct: 2, why: "It uses a loop inside a loop, about n × n comparisons." },
+    { q: "Accessing an array element by index takes:", answers: ["O(n)", "O(1)", "O(n²)"], correct: 1, why: "The computer calculates the element's address directly from the index, in one step." },
+    { q: "A linked list node holds:", answers: ["Data and a pointer", "Only an index", "Only a pointer to the head"], correct: 0, why: "Each node stores its value and a link to the next node." },
+    { q: "The top node of a tree is called:", answers: ["Leaf", "Edge", "Root"], correct: 2, why: "The root is the first node at the top and has no parent." },
+    { q: "Average time complexity of merge sort:", answers: ["O(n²)", "O(n log n)", "O(n)"], correct: 1, why: "It splits the data about log n times, and merging each level takes n steps." },
+  ],
+  "Computer Fundamentals": [
+    { q: "Binary 101 in decimal is:", answers: ["5", "3", "101"], correct: 0, why: "101 = 1×4 + 0×2 + 1×1 = 5." },
+    { q: "Decimal 8 in binary is:", answers: ["1010", "111", "1000"], correct: 2, why: "8 = 1×8 + 0×4 + 0×2 + 0×1, so it is 1000." },
+    { q: "How many bits are in one byte?", answers: ["4", "8", "16"], correct: 1, why: "By definition, one byte is a group of 8 bits." },
+    { q: "Which part executes instructions?", answers: ["CPU", "Hard disk", "Monitor"], correct: 0, why: "The CPU (processor) fetches, decodes and executes instructions." },
+    { q: "Which memory is lost when power is off?", answers: ["ROM", "SSD", "RAM"], correct: 2, why: "RAM is temporary (volatile) memory. ROM and SSD keep data without power." },
+    { q: "Which one is an operating system?", answers: ["HTML", "Linux", "Google"], correct: 1, why: "Linux manages the hardware and programs. HTML is a markup language and Google is a company." },
+    { q: "Which language styles a web page?", answers: ["CSS", "HTML", "SQL"], correct: 0, why: "CSS controls colors, fonts and layout. HTML only builds the content." },
+    { q: "SQL is mainly used with:", answers: ["Images", "Keyboards", "Databases"], correct: 2, why: "SQL is the language for storing, searching and updating data in databases." },
+    { q: "What does IP address identify?", answers: ["A programming error", "A device on a network", "A file type"], correct: 1, why: "An IP address is like a home address, so data knows which device to go to." },
+    { q: "Which gate outputs 1 only if both inputs are 1?", answers: ["AND", "OR", "NOT"], correct: 0, why: "AND gives 1 only when input A and input B are both 1." },
+  ],
+};
+
+let questions = [];  // questions of the chosen subject
+let current = 0;     // current question number
+let score = 0;       // score
+
+// Show the list of subjects
+function showSubjects() {
+  document.getElementById("question").textContent = "Choose a subject";
+  const box = document.getElementById("answers");
+  box.innerHTML = "";
+  Object.keys(subjects).forEach(function (name) {
+    const btn = document.createElement("button");
+    btn.textContent = name;
+    btn.onclick = function () {
+      questions = subjects[name];
+      current = 0;
+      score = 0;
+      showQuestion();
+    };
+    box.appendChild(btn);
+  });
+}
+
+// 2) Show the question
+function showQuestion() {
+  const item = questions[current];
+  document.getElementById("question").textContent = item.q;
+  const box = document.getElementById("answers");
+  box.innerHTML = "";
+  item.answers.forEach(function (answer, i) {
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = function () { check(i, btn); };
+    box.appendChild(btn);
+  });
+}
+
+// 3) Check the answer and show the right one
+function check(i, btn) {
+  const buttons = document.querySelectorAll("#answers button");
+  buttons.forEach(function (b) { b.disabled = true; });
+  const item = questions[current];
+  buttons[item.correct].className = "right";
+
+  const message = document.createElement("p");
+  if (i === item.correct) {
+    score++;
+    message.textContent = "✅ Correct!";
+  } else {
+    btn.className = "wrong";
+    message.textContent = "❌ Wrong. The correct answer is: " + item.answers[item.correct];
+  }
+
+  // Explain why this is the right answer
+  const explanation = document.createElement("p");
+  explanation.textContent = "💡 " + item.why;
+
+  const nextBtn = document.createElement("button");
+  nextBtn.textContent = "Next ➜";
+  nextBtn.onclick = next;
+  document.getElementById("answers").append(message, explanation, nextBtn);
+}
+
+// 4) Next question or final score
+function next() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    document.getElementById("question").textContent = "Your score: " + score + " out of " + questions.length + " 🎉";
+    document.getElementById("answers").innerHTML = '<button onclick="showSubjects()">Choose another subject</button>';
+  }
+}
+
+showSubjects();
+</script>
+</body>
+</html>
